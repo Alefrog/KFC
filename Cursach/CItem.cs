@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Cursach
 {
-    public abstract class CItem
+    public abstract class CItem: IPurchasable
     {
         [JsonInclude] public string Name { get; protected set; }
         [JsonInclude] public string Description { get; protected set; }
