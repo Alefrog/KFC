@@ -138,21 +138,34 @@
                         <TextBox Name="ItemPrice" Margin="0,5,0,10" Padding="5"/>
                         <TextBlock Text="Категория:"/>
                         <ComboBox Name="ItemCategory" Margin="0,5,0,10">
-                            <ComboBoxItem Content="Бургеры"/>
-                            <ComboBoxItem Content="Картошка"/>
-                            <ComboBoxItem Content="Снеки"/>
-                            <ComboBoxItem Content="Горячие напитки"/>
-                            <ComboBoxItem Content="Холодные напитки"/>
+                            <ComboBoxItem Content="Бургер"/>
+                            <ComboBoxItem Content="Снек"/>
+                            <ComboBoxItem Content="Горячий напиток"/>
+                            <ComboBoxItem Content="Холодный напиток"/>
                         </ComboBox>
                         <TextBlock Text="Картинка:"/>
-                        <Button Name="LoadImageButton" Content="Загрузить картинку" Style="{StaticResource FlatButton}" HorizontalAlignment="Left"/>
+                        <Button Name="LoadImageButton" Content="Загрузить картинку" Style="{StaticResource FlatButton}" HorizontalAlignment="Left" Click="DownloadImageItem"/>
 
                         <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
-                            <Button Content="Сохранить товар" Style="{StaticResource FlatButton}" Background="#2196F3" Foreground="White"/>
-                            <Button Content="Сохранить меню" Style="{StaticResource FlatButton}" Background="#FF9800" Foreground="White"/>
-                            <Button Content="Загрузить меню" Style="{StaticResource FlatButton}" Background="#9C27B0" Foreground="White"/>
+                            <Button Content="Сохранить товар" Style="{StaticResource FlatButton}" Background="#2196F3" Foreground="White" Click="SaveItem"/>
+                            <Button Content="Обновить товар" Style="{StaticResource FlatButton}" Background="#74A900" Foreground="White" Click="ModificateItem"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                            <Button Content="Сохранить меню" Style="{StaticResource FlatButton}" Background="#FF9800" Foreground="White" Click="SaveMenu"/>
+                            <Button Content="Загрузить меню" Style="{StaticResource FlatButton}" Background="#9C27B0" Foreground="White" Click="DownloadMenu"/>
                         </StackPanel>
                     </StackPanel>
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition Height="0.9*"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="1.5*"/>
+                        </Grid.ColumnDefinitions>
+                        <Image Grid.Column="1" Grid.Row="1" Margin="120,20" Name="ItemImage" MaxHeight="220"></Image>
+                    </Grid>
                 </Grid>
             </TabItem>
         </TabControl>

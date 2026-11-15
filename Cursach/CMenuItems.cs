@@ -29,5 +29,9 @@ namespace Cursach
         {
             items[index] = item;  
         }
+        public List<CItem> GetAllItems()
+        {
+            return items;
+        }
     }
 }

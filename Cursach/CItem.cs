@@ -8,14 +8,17 @@ namespace Cursach
 {
     public abstract class CItem
     {
-        public string Name { get; private set; }
-        public string Description { get; private set; }
-        public string ImagePath {get; private set;}
-        public int Price { get; private set; }
-        
-        public abstract void GetCoockingTime()
+        public string Name { get; protected set; }
+        public string Description { get; protected set; }
+        public string ImagePath {get; protected set;}
+        public int Price { get; protected set; }
+        public float TimeToServe { get; protected set; }
+        protected CItem(string name, string description, string imagePath, int price)
         {
-
+            Name = name;
+            Description = description;
+            ImagePath = imagePath;
+            Price = price;
         }
     }
 }
