@@ -127,7 +127,7 @@
                         <ColumnDefinition Width="200"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <ListBox Grid.Column="0" Name="MenuListBox" Margin="10"/>
+                    <ListBox SelectionChanged="MenuListBox_SelectionChanged" Grid.Column="0" Name="MenuListBox" Margin="10"/>
                     <StackPanel Grid.Column="1" Margin="20">
                         <TextBlock Text="Создание нового товара" FontSize="20" FontWeight="Bold" Margin="0,0,0,20"/>
                         <TextBlock Text="Название:"/>
@@ -149,6 +149,9 @@
                         <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
                             <Button Content="Сохранить товар" Style="{StaticResource FlatButton}" Background="#2196F3" Foreground="White" Click="SaveItem"/>
                             <Button Content="Обновить товар" Style="{StaticResource FlatButton}" Background="#74A900" Foreground="White" Click="ModificateItem"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                            <Button Margin="90, 0,0,0" Content="Удалить товар" Style="{StaticResource FlatButton}" Background="#B21231" Foreground="White" Click="DeleteItem"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
                             <Button Content="Сохранить меню" Style="{StaticResource FlatButton}" Background="#FF9800" Foreground="White" Click="SaveMenu"/>

@@ -26,12 +26,28 @@ namespace Cursach
             {
                 System.IO.Directory.CreateDirectory(imagesPath);
             }
+            SubscribeEvents();
+        }
+        private void SubscribeEvents()
+        {
+            menu.ItemAdded += (newItem) =>
+            {
+                MenuListBox.Items.Add(newItem);
+                    MenuListBox.Items.Refresh();
+            };
+            menu.ItemModified += (newItem, index) =>
+            {
+                MenuListBox.Items[index] = newItem;
+                MenuListBox.Items.Refresh();
+            };
+            menu.ItemDeleted += (index) =>
+            { MenuListBox.Items.RemoveAt(index); };
         }
         private void SaveItem(object sender, RoutedEventArgs e)
         {
             if (ItemName.Text.Length > 0 && ItemDescription.Text.Length > 0 && ItemImage.Source != null && ItemPrice.Text.Length > 0 && int.TryParse(ItemPrice.Text, out int price) && ItemCategory.SelectedItem!= null)
             {
-                menu.AddItem(ItemName.Text, ItemDescription.Text, price, ItemCategory.SelectedItem.ToString());
+                menu.AddItem(ItemName.Text, ItemDescription.Text, price, ((ComboBoxItem)ItemCategory.SelectedItem).Content.ToString());
                 ItemName.Text = "";
                 ItemDescription.Text = "";
                 ItemCategory.SelectedItem = null;
@@ -52,14 +68,19 @@ namespace Cursach
             if (dlg.ShowDialog() == true)
             {
                 menu.ChooseImage(SaveImageToResources(dlg.FileName));
-                ItemImage.Source = new BitmapImage(new Uri(menu.currentImagePath));
+                string fullPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, menu.currentImagePath);
+                ItemImage.Source = new BitmapImage(new Uri(fullPath));
             }
         }
         private void ModificateItem(object sender, RoutedEventArgs e)
         {
             if (ItemName.Text.Length > 0 && ItemDescription.Text.Length > 0 && ItemImage.Source != null && ItemPrice.Text.Length > 0 && int.TryParse(ItemPrice.Text, out int price) && ItemCategory.SelectedItem != null)
             {
-                menu.ModificateItem(ItemName.Text, ItemDescription.Text, price, ItemCategory.);
+                if (menu.currentImagePath == null && MenuListBox.SelectedItem is CItem oldItem)
+                {
+                    menu.ChooseImage(oldItem.ImageName);
+                }
+                menu.ModificateItem(ItemName.Text, ItemDescription.Text, price, ((ComboBoxItem)ItemCategory.SelectedItem).Content.ToString());
             }
             else
             {
@@ -74,6 +95,13 @@ namespace Cursach
             dlg.FileName = "menu.json";
             if (dlg.ShowDialog() == true)
             {
+                CJsonMenuSaver saver = new CJsonMenuSaver();
+                List<CItem> items = new List<CItem>();
+                foreach (var item in MenuListBox.Items)
+                {
+                    items.Add((CItem)item);
+                }
+                saver.Save(items, dlg.FileName);
             }
         }
         private void DownloadMenu(object sender, RoutedEventArgs e)
@@ -84,6 +112,13 @@ namespace Cursach
 
             if (dlg.ShowDialog() == true)
             {
+                CJsonMenuSaver saver = new CJsonMenuSaver();
+                List<CItem> loadedItems = saver.Load(dlg.FileName);
+                MenuListBox.Items.Clear();
+                foreach (var item in loadedItems)
+                {
+                    MenuListBox.Items.Add(item);
+                }
             }
             }
         private string SaveImageToResources(string sourcePath)
@@ -95,5 +130,42 @@ namespace Cursach
             System.IO.File.Copy(sourcePath, destPath, true);
             return System.IO.Path.Combine("Images", fileName);
         }
+        private void DeleteItem(object sender, RoutedEventArgs e)
+        {
+            menu.DeleteItemByIndex();
+        }
+        private void MenuListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (MenuListBox.SelectedItem is CItem selectedItem)
+            {
+                menu.SetSelectedItemIndex(MenuListBox.SelectedIndex);
+
+                ItemName.Text = selectedItem.Name;
+                ItemDescription.Text = selectedItem.Description;
+                ItemPrice.Text = selectedItem.Price.ToString();
+                string fullPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, selectedItem.ImageName);
+                ItemImage.Source = new BitmapImage(new Uri(fullPath));
+                if (selectedItem is CBurgerItem)
+                {
+                    ItemCategory.SelectedIndex = 0; // "Бургер"
+                }
+                else if (selectedItem is CSnackItem)
+                {
+                    ItemCategory.SelectedIndex = 1; // "Снек"
+                }
+                else if (selectedItem is CDrinkItem drinkItem)
+                {
+                    if (drinkItem.isCold)
+                    {
+                        ItemCategory.SelectedIndex = 3;
+                    }
+                    else
+                    {
+                        ItemCategory.SelectedIndex = 2;
+                    }
+                }
+            }
+        }
+
     }
 }

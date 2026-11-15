@@ -8,6 +8,7 @@ namespace Cursach
 {
     public class CBurgerItem: CItem
     {
+        public CBurgerItem() { }
         public CBurgerItem(string name, string description, string imagePath, int price) : base(name, description, imagePath, price) { TimeToServe = 180f; }
     }
 }

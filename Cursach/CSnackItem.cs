@@ -8,6 +8,7 @@ namespace Cursach
 {
     public class CSnackItem:CItem
     {
+        public CSnackItem() { }
         public CSnackItem(string name, string description, string imagePath, int price) : base(name, description, imagePath, price) { TimeToServe = 120f; }
     }
 }
