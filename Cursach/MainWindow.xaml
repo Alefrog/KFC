@@ -93,6 +93,39 @@
                             <Button Grid.Row="3" Content="Оформить заказ" Style="{StaticResource FlatButton}" Background="#4CAF50" Foreground="White" FontSize="18" FontWeight="Bold"/>
                         </Grid>
                     </Border>
+                    <Border Name="BottomSheet" VerticalAlignment="Bottom" Background="White" CornerRadius="15,15,0,0" Visibility="Collapsed" Grid.ColumnSpan="2" Panel.ZIndex="10">
+                        <Border.Effect>
+                            <DropShadowEffect Color="Black" Opacity="0.5" ShadowDepth="0" BlurRadius="20"/>
+                        </Border.Effect>
+
+                        <Border.RenderTransform>
+                            <TranslateTransform Y="400"/>
+                        </Border.RenderTransform>
+
+                        <Grid Margin="20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Image Grid.Column="0" Name="SheetImage" Height="150" Stretch="UniformToFill" VerticalAlignment="Top"/>
+
+                            <StackPanel Grid.Column="1" Margin="20,0">
+                                <TextBlock Name="SheetName" FontSize="24" FontWeight="Bold"/>
+                                <TextBlock Name="SheetPrice" FontSize="20" Foreground="#4CAF50" FontWeight="Bold" Margin="0,5"/>
+
+                                <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Name="SheetAddonsPanel" Margin="0,10,0,0"/>
+                                </ScrollViewer>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Orientation="Horizontal">
+                                <Button Content="Закрыть" Click="CloseBottomSheet_Click" Style="{StaticResource FlatButton}" Background="#F44336" Foreground="White"/>
+                                <Button Content="В корзину" Click="AddToCartFromSheet_Click" Style="{StaticResource FlatButton}" Background="#4CAF50" Foreground="White" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
                 </Grid>
             </TabItem>
 

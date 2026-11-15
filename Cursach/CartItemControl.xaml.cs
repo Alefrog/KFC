@@ -21,8 +21,8 @@ namespace Cursach
     public partial class CartItemControl : UserControl
     {
         public CCartItem CartItemData { get; private set; }
-        public event Action<CItem> OnPlusClicked;
-        public event Action<CItem> OnMinusClicked;
+        public event Action<CCartItem> OnPlusClicked;
+        public event Action<CCartItem> OnMinusClicked;
         public event Action<CItem> OnDeleteClicked;
         public CartItemControl()
         {
@@ -31,13 +31,22 @@ namespace Cursach
         public void SetData(CCartItem item)
         {
             CartItemData = item;
-            NameText.Text = item.Item.Name;
-            PriceText.Text = $"{item.Item.Price} руб. x {item.Quantity}";
+            NameText.Text = item.Item.Name; 
+            string addonsText = "";
+            if (item.SelectedAddons.Count > 0)
+            {
+                addonsText = string.Join(", ", item.SelectedAddons.Select(a => a.Name));
+                PriceText.Text = $"{item.Item.Price} руб. + {addonsText}";
+            }
+            else
+            {
+                PriceText.Text = $"{item.Item.Price} руб.";
+            }
             QtyText.Text = item.Quantity.ToString();
             TotalText.Text = $"{item.TotalPrice} руб.";
         }
-        private void Plus_Click(object sender, RoutedEventArgs e) => OnPlusClicked?.Invoke(CartItemData.Item);
-        private void Minus_Click(object sender, RoutedEventArgs e) => OnMinusClicked?.Invoke(CartItemData.Item);
+        private void Plus_Click(object sender, RoutedEventArgs e) => OnPlusClicked?.Invoke(CartItemData);
+        private void Minus_Click(object sender, RoutedEventArgs e) => OnMinusClicked?.Invoke(CartItemData);
         private void Delete_Click(object sender, RoutedEventArgs e) => OnDeleteClicked?.Invoke(CartItemData.Item);
 
     }

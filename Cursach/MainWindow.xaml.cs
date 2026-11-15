@@ -19,6 +19,7 @@ namespace Cursach
     {
         private CMenuManager menu = new CMenuManager();
         private CCashierManager cashier = new CCashierManager();
+        private CItem _currentSheetItem;
         public MainWindow()
         {
             InitializeComponent();
@@ -62,8 +63,7 @@ namespace Cursach
             };
             cashier.ItemAddedToCart += (cartItem) =>
             {
-                var existingControl = CartListBox.Items.Cast<CartItemControl>().FirstOrDefault(x => x.CartItemData.Item == cartItem.Item);
-
+                var existingControl = CartListBox.Items.Cast<CartItemControl>() .FirstOrDefault(x => x.CartItemData.Item == cartItem.Item && x.CartItemData.SelectedAddons.Count == cartItem.SelectedAddons.Count && x.CartItemData.SelectedAddons.All(a => cartItem.SelectedAddons.Contains(a)));
                 if (existingControl != null)
                 {
                     existingControl.SetData(cartItem);
@@ -72,9 +72,9 @@ namespace Cursach
                 {
                     var newControl = new CartItemControl();
                     newControl.SetData(cartItem);
-                    newControl.OnPlusClicked += (item) => cashier.AddItem(item);
-                    newControl.OnMinusClicked += (item) => cashier.RemoveItem(item);
-                    newControl.OnDeleteClicked += (item) => cashier.RemoveItemCompletely(item);
+                    newControl.OnPlusClicked += (item) => cashier.IncreaseItemQuantity(cartItem);
+                    newControl.OnMinusClicked += (item) => cashier.DecreaseItemQuantity(cartItem);
+                    newControl.OnDeleteClicked += (item) => cashier.RemoveItemCompletely(cartItem.Item);
                     CartListBox.Items.Add(newControl);
                 }
             };
@@ -225,7 +225,7 @@ namespace Cursach
                 card.SetItemData(item);
                 card.OnItemClicked += (c) =>
                 {
-                    cashier.AddItem(c.ItemData);
+                    OpenBottomSheet(c.ItemData);
                 };
                 if (item is CBurgerItem)
                     PanelBurgers.Children.Add(card);
@@ -259,6 +259,115 @@ namespace Cursach
         {
             SectionColdDrinks.BringIntoView();
         }
+        private void ShowBottomSheet()
+        {
+            BottomSheet.Visibility = Visibility.Visible;
+            var transform = (TranslateTransform)BottomSheet.RenderTransform;
+            transform.Y = 400;
 
+            var anim = new System.Windows.Media.Animation.DoubleAnimation
+            {
+                From = 400,
+                To = 0,
+                Duration = TimeSpan.FromMilliseconds(250),
+                EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+            };
+
+            transform.BeginAnimation(TranslateTransform.YProperty, anim);
+        }
+
+        private void CloseBottomSheet_Click(object sender, RoutedEventArgs e)
+        {
+            var transform = (TranslateTransform)BottomSheet.RenderTransform;
+
+            var anim = new System.Windows.Media.Animation.DoubleAnimation
+            {
+                From = 0,
+                To = 400,
+                Duration = TimeSpan.FromMilliseconds(200),
+                EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseIn }
+            };
+            anim.Completed += (s, ev) => BottomSheet.Visibility = Visibility.Collapsed;
+            transform.BeginAnimation(TranslateTransform.YProperty, anim);
+        }
+
+        private void OpenBottomSheet(CItem item)
+        {
+            _currentSheetItem = item;
+            SheetName.Text = item.Name;
+            SheetPrice.Text = $"{item.Price} руб.";
+
+            if (!string.IsNullOrEmpty(item.ImageName))
+            {
+                string fullPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, item.ImageName);
+                SheetImage.Source = new BitmapImage(new Uri(fullPath));
+            }
+
+            SheetAddonsPanel.Children.Clear();
+
+            foreach (var group in item.AvailableAddons)
+            {
+                var header = new TextBlock
+                {
+                    Text = group.GroupName + (group.IsRequired ? " *" : ""),
+                    FontWeight = FontWeights.Bold,
+                    Margin = new Thickness(0, 10, 0, 5),
+                    Foreground = Brushes.DarkRed
+                };
+                SheetAddonsPanel.Children.Add(header);
+
+                foreach (var addon in group.AvailableOptions)
+                {
+                    if (group is CSingleChoiceAddonGroup)
+                    {
+                        var rb = new RadioButton
+                        {
+                            Content = $"{addon.Name} (+{addon.Price} руб.)",
+                            Tag = addon,
+                            GroupName = group.GroupName,
+                            Margin = new Thickness(0, 2, 0, 2)
+                        };
+                        SheetAddonsPanel.Children.Add(rb);
+                    }
+                    else if (group is CMultiChoiceAddonGroup)
+                    {
+                        var cb = new CheckBox
+                        {
+                            Content = $"{addon.Name} (+{addon.Price} руб.)",
+                            Tag = addon,
+                            Margin = new Thickness(0, 2, 0, 2)
+                        };
+                        SheetAddonsPanel.Children.Add(cb);
+                    }
+                }
+            }
+            ShowBottomSheet();
+        }
+        private void AddToCartFromSheet_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentSheetItem == null) return;
+            List<CAddon> selectedAddons = new List<CAddon>();
+            foreach (var child in SheetAddonsPanel.Children)
+            {
+                if (child is CheckBox cb && cb.IsChecked == true)
+                    selectedAddons.Add((CAddon)cb.Tag);
+                else if (child is RadioButton rb && rb.IsChecked == true)
+                    selectedAddons.Add((CAddon)rb.Tag);
+            }
+            foreach (var group in _currentSheetItem.AvailableAddons)
+            {
+                if (group.IsRequired)
+                {
+                    bool hasSelected = selectedAddons.Any(a => group.AvailableOptions.Contains(a));
+                    if (!hasSelected)
+                    {
+                        MessageBox.Show($"Вы обязаны выбрать: {group.GroupName}", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                }
+            }
+            cashier.AddItem(_currentSheetItem, selectedAddons);
+            CloseBottomSheet_Click(null, null);
+        }
     }
 }

@@ -14,6 +14,8 @@ namespace Cursach
         [JsonInclude] public string ImageName {get; protected set;}
         [JsonInclude] public int Price { get; protected set; }
         [JsonInclude] public float TimeToServe { get; protected set; }
+        public List<CAddonGroup> AvailableAddons { get; protected set; }
+
         protected CItem(string name, string description, string imagePath, int price)
         {
             Name = name;
@@ -23,7 +25,7 @@ namespace Cursach
         }
         protected CItem()
         {
-
+            AvailableAddons = new List<CAddonGroup>();
         }
         public override string ToString()
         {

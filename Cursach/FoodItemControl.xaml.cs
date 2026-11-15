@@ -31,8 +31,18 @@ namespace Cursach
             ItemData = item;
             ItemName.Text = item.Name;
             ItemPrice.Text = item.Price.ToString() + " руб.";
-            string fullPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, item.ImageName);
-            ItemImage.Source = new BitmapImage(new Uri(fullPath));
+            if (!string.IsNullOrEmpty(item.ImageName))
+            {
+                string fullPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, item.ImageName);
+                if (System.IO.File.Exists(fullPath))
+                {
+                    ItemImage.Source = new BitmapImage(new Uri(fullPath));
+                }
+            }
+            else
+            {
+                ItemImage.Source = null;
+            }
         }
 
         private void Clyack(object sender, RoutedEventArgs e)

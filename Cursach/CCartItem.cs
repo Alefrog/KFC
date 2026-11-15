@@ -10,11 +10,13 @@ namespace Cursach
     {
         public CItem Item { get; private set; }
         public int Quantity { get; private set; }
-        public int TotalPrice => Item.Price * Quantity;
+        public List<CAddon> SelectedAddons { get; private set; }
+        public int TotalPrice => (Item.Price + SelectedAddons.Sum(a => a.Price)) * Quantity;
         public CCartItem(CItem item)
         {
             Item = item;
             Quantity = 1;
+            SelectedAddons = new List<CAddon>();
         }
         public void IncreaseQuantity()
         {
@@ -34,6 +36,10 @@ namespace Cursach
         public void ClearQuantity()
         {
             Quantity = 0;
+        }
+        public void SetAddons(List<CAddon> addons)
+        {
+            SelectedAddons = addons;
         }
     }
 }

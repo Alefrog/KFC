@@ -14,9 +14,10 @@ namespace Cursach
         public event Action CartCleared;
         public event Action<int> TotalPriceChanged;
         public event Action<CCartItem> ItemRemoved;
-        public void AddItem(CItem item)
+        public void AddItem(CItem item, List<CAddon> addons)
         {
-            var existingItem = Cart.FirstOrDefault(x => x.Item == item);
+            if (addons == null) addons = new List<CAddon>();
+            var existingItem = Cart.FirstOrDefault(x => x.Item == item && x.SelectedAddons.Count == addons.Count && x.SelectedAddons.All(a => addons.Contains(a)));
 
             if (existingItem != null)
             {
@@ -26,10 +27,32 @@ namespace Cursach
             else
             {
                 var newItem = new CCartItem(item);
+                newItem.SetAddons(addons);
                 Cart.Add(newItem);
                 ItemAddedToCart?.Invoke(newItem);
             }
 
+            RecalculateTotalPrice();
+        }
+        public void IncreaseItemQuantity(CCartItem cartItem)
+        {
+            cartItem.IncreaseQuantity();
+            ItemAddedToCart?.Invoke(cartItem);
+            RecalculateTotalPrice();
+        }
+
+        public void DecreaseItemQuantity(CCartItem cartItem)
+        {
+            cartItem.DecreaseQuantity();
+            if (cartItem.Quantity <= 0)
+            {
+                Cart.Remove(cartItem);
+                ItemRemoved?.Invoke(cartItem);
+            }
+            else
+            {
+                ItemRemoved?.Invoke(cartItem);
+            }
             RecalculateTotalPrice();
         }
         public void RemoveItem(CItem item)
