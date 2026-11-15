@@ -5,8 +5,156 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Cursach"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Food Service" Height="800" Width="1200" WindowStartupLocation="CenterScreen">
 
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Background="LightGray">
+        <TabControl Name="MainTabControl" FontSize="16" Margin="10" TabStripPlacement="Bottom" ItemContainerStyle="{StaticResource TabButtonStyle}">
+
+            <TabItem Header="Касса" Name="TabCashier">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Background="#FFFFFF" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="140"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Image Grid.Column="0" Source="/Content/logo.png" Margin="5"/>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <Button Content="Бургеры" Style="{StaticResource CategoryButton}"/>
+                            <Button Content="Картошка" Style="{StaticResource CategoryButton}"/>
+                            <Button Content="Снеки" Style="{StaticResource CategoryButton}"/>
+                            <Button Content="Горячие" Style="{StaticResource CategoryButton}"/>
+                            <Button Content="Холодные" Style="{StaticResource CategoryButton}"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="2" Content="Корзина" Style="{StaticResource FlatButton}" Background="#F44336" Foreground="White"/>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1" Name="MenuScrollViewer" Background="White" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <StackPanel Name="SectionBurgers">
+                                <TextBlock Text="БУРГЕРЫ" FontSize="24" FontWeight="Bold" Margin="10"/>
+                                <WrapPanel Name="PanelBurgers" Margin="10"/>
+                            </StackPanel>
+                            <StackPanel Name="SectionFries">
+                                <TextBlock Text="КАРТОШКА" FontSize="24" FontWeight="Bold" Margin="10"/>
+                                <WrapPanel Name="PanelFries" Margin="10"/>
+                            </StackPanel>
+                            <StackPanel Name="SectionSnacks">
+                                <TextBlock Text="СНЕКИ" FontSize="24" FontWeight="Bold" Margin="10"/>
+                                <WrapPanel Name="PanelSnacks" Margin="10"/>
+                            </StackPanel>
+                            <StackPanel Name="SectionHotDrinks">
+                                <TextBlock Text="ГОРЯЧИЕ НАПИТКИ" FontSize="24" FontWeight="Bold" Margin="10"/>
+                                <WrapPanel Name="PanelHotDrinks" Margin="10"/>
+                            </StackPanel>
+                            <StackPanel Name="SectionColdDrinks">
+                                <TextBlock Text="ХОЛОДНЫЕ НАПИТКИ" FontSize="24" FontWeight="Bold" Margin="10"/>
+                                <WrapPanel Name="PanelColdDrinks" Margin="10"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Кухня" Name="TabKitchen">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Margin="5">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock HorizontalAlignment="Center" Text="ГОТОВИТСЯ" FontSize="20" FontWeight="Bold" Foreground="DarkRed" Margin="10"/>
+                        <ListBox Grid.Row="1" Name="CookingListBox" Background="#f0b8b8" BorderThickness="0"/>
+                    </Grid>
+                    <Grid Grid.Column="1" Margin="5">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock HorizontalAlignment="Center" Text="ГОТОВО К ВЫДАЧЕ" FontSize="20" FontWeight="Bold" Margin="10" Foreground="#4CAF50"/>
+                        <ListBox Grid.Row="1" Name="ReadyListBox" Background="#ACE1AF" BorderThickness="0"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Выдача" Name="TabDelivery">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <ListBox Name="DeliveryListBox" Margin="10" FontSize="16"/>
+                    <Button Grid.Row="1" Content="Выдать заказ" Style="{StaticResource FlatButton}" Background="#4CAF50" Foreground="White"/>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="История" Name="TabHistory">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <ListBox Name="LogListBox" FontFamily="Consolas" FontSize="14" Background="#222" Foreground="#00FF00" Margin="10"/>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
+                        <Button Content="Сохранить лог в JSON" Style="{StaticResource FlatButton}"/>
+                        <Button Content="Очистить лог" Style="{StaticResource FlatButton}" Background="#F44336" Foreground="White"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Меню" Name="TabMenuEditor">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ListBox Grid.Column="0" Name="MenuListBox" Margin="10"/>
+                    <StackPanel Grid.Column="1" Margin="20">
+                        <TextBlock Text="Создание нового товара" FontSize="20" FontWeight="Bold" Margin="0,0,0,20"/>
+                        <TextBlock Text="Название:"/>
+                        <TextBox Name="ItemName" Margin="0,5,0,10" Padding="5"/>
+                        <TextBlock Text="Описание:"/>
+                        <TextBox Name="ItemDescription" Margin="0,5,0,10" Padding="5" Height="60"/>
+                        <TextBlock Text="Цена (руб):"/>
+                        <TextBox Name="ItemPrice" Margin="0,5,0,10" Padding="5"/>
+                        <TextBlock Text="Категория:"/>
+                        <ComboBox Name="ItemCategory" Margin="0,5,0,10">
+                            <ComboBoxItem Content="Бургеры"/>
+                            <ComboBoxItem Content="Картошка"/>
+                            <ComboBoxItem Content="Снеки"/>
+                            <ComboBoxItem Content="Горячие напитки"/>
+                            <ComboBoxItem Content="Холодные напитки"/>
+                        </ComboBox>
+                        <TextBlock Text="Картинка:"/>
+                        <Button Name="LoadImageButton" Content="Загрузить картинку" Style="{StaticResource FlatButton}" HorizontalAlignment="Left"/>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                            <Button Content="Сохранить товар" Style="{StaticResource FlatButton}" Background="#2196F3" Foreground="White"/>
+                            <Button Content="Сохранить меню" Style="{StaticResource FlatButton}" Background="#FF9800" Foreground="White"/>
+                            <Button Content="Загрузить меню" Style="{StaticResource FlatButton}" Background="#9C27B0" Foreground="White"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
     </Grid>
 </Window>
