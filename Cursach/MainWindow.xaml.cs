@@ -57,22 +57,23 @@ namespace Cursach
                 }
 
             };
-          /*  cashier.ItemAddedToCart += (item) =>
+            cashier.ItemAddedToCart += (cartItem) =>
             {
-                var existing = CartListBox.Items.Cast<CCartItem>().FirstOrDefault(x => x.Item == CartItem.Item);
+                var existingControl = CartListBox.Items.Cast<CartItemControl>().FirstOrDefault(x => x.CartItemData.Item == cartItem.Item);
 
-                if (existing != null)
+                if (existingControl != null)
                 {
-                    if (existing.Quantity <= 0)
-                    {
-                        CartListBox.Items.Remove(existing);
-                    }
-                    else
-                    {
-                        CartListBox.Items.Refresh();
-                    }
+                    existingControl.SetData(cartItem);
                 }
-            }; */
+                else
+                {
+                    var newControl = new CartItemControl();
+                    newControl.SetData(cartItem);
+                    newControl.OnPlusClicked += (item) => cashier.AddItem(item);
+                    newControl.OnMinusClicked += (item) => cashier.RemoveItem(item);
+                    CartListBox.Items.Add(newControl);
+                }
+            };
             cashier.TotalPriceChanged += (price) => { TotalPriceText.Text = $"Итого: {price}руб."; };
             cashier.CartCleared += CartCleared;
         }
