@@ -57,10 +57,22 @@ namespace Cursach
                 }
 
             };
-            cashier.ItemAddedToCart += (item) =>
-            { 
-            
-            };
+          /*  cashier.ItemAddedToCart += (item) =>
+            {
+                var existing = CartListBox.Items.Cast<CCartItem>().FirstOrDefault(x => x.Item == CartItem.Item);
+
+                if (existing != null)
+                {
+                    if (existing.Quantity <= 0)
+                    {
+                        CartListBox.Items.Remove(existing);
+                    }
+                    else
+                    {
+                        CartListBox.Items.Refresh();
+                    }
+                }
+            }; */
             cashier.TotalPriceChanged += (price) => { TotalPriceText.Text = $"Итого: {price}руб."; };
             cashier.CartCleared += CartCleared;
         }
@@ -138,10 +150,12 @@ namespace Cursach
                 MenuListBox.Items.Clear();
                 foreach (var item in loadedItems)
                 {
+                    menu.menuItems.AddItem(item);
                     MenuListBox.Items.Add(item);
                 }
             }
-            }
+            LoadMenuCashier();
+        }
         private string SaveImageToResources(string sourcePath)
         {
             if (string.IsNullOrEmpty(sourcePath)) return null;
@@ -193,6 +207,33 @@ namespace Cursach
         private void CartCleared()
         {
             CartListBox.Items.Clear();
+        }
+        private void LoadMenuCashier()
+        {
+            PanelBurgers.Children.Clear();
+            PanelSnacks.Children.Clear();
+            PanelHotDrinks.Children.Clear();
+            PanelColdDrinks.Children.Clear();
+            foreach (var item in menu.menuItems.GetAllItems())
+            {
+                var card = new FoodItemControl();
+                card.SetItemData(item);
+                card.OnItemClicked += (c) =>
+                {
+                    cashier.AddItem(c.ItemData);
+                };
+                if (item is CBurgerItem)
+                    PanelBurgers.Children.Add(card);
+                else if (item is CSnackItem)
+                    PanelSnacks.Children.Add(card);
+                else if (item is CDrinkItem drink)
+                {
+                    if (drink.isCold)
+                        PanelColdDrinks.Children.Add(card);
+                    else
+                        PanelHotDrinks.Children.Add(card);
+                }
+            }
         }
 
     }

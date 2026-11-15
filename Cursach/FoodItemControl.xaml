@@ -18,9 +18,18 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Image Grid.Row="0" Margin="10" Name="ItemImage" Stretch="UniformToFill"/>
+            <Image MaxHeight="180" Grid.Row="0" Margin="10" Name="ItemImage"/>
             <TextBlock Grid.Row="1" Name="ItemName" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="5" HorizontalAlignment="Center" Text="Название товара"/>
             <TextBlock Grid.Row="2" Name="ItemPrice" FontSize="16" FontWeight="Bold" Foreground="#4CAF50" Margin="5" HorizontalAlignment="Center" Text="Цена товара"/>
+            <Button Grid.RowSpan="3" BorderThickness="0" Background="Transparent" Cursor="Hand" Click="Clyack">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
         </Grid>
     </Border>
 </UserControl>

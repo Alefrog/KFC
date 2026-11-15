@@ -20,9 +20,24 @@ namespace Cursach
     /// </summary>
     public partial class FoodItemControl : UserControl
     {
+        public Action<FoodItemControl> OnItemClicked;
+        public CItem ItemData { get; private set; }
         public FoodItemControl()
         {
             InitializeComponent();
+        }
+        public void SetItemData(CItem item)
+        {
+            ItemData = item;
+            ItemName.Text = item.Name;
+            ItemPrice.Text = item.Price.ToString() + " руб.";
+            string fullPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, item.ImageName);
+            ItemImage.Source = new BitmapImage(new Uri(fullPath));
+        }
+
+        private void Clyack(object sender, RoutedEventArgs e)
+        {
+            OnItemClicked?.Invoke(this);
         }
     }
 }
