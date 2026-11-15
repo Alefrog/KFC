@@ -10,14 +10,14 @@ namespace Cursach
     {
         public string Name { get; protected set; }
         public string Description { get; protected set; }
-        public string ImagePath {get; protected set;}
+        public string ImageName {get; protected set;}
         public int Price { get; protected set; }
         public float TimeToServe { get; protected set; }
         protected CItem(string name, string description, string imagePath, int price)
         {
             Name = name;
             Description = description;
-            ImagePath = imagePath;
+            ImageName = imagePath;
             Price = price;
         }
     }
