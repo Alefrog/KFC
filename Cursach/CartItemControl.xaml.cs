@@ -39,5 +39,6 @@ namespace Cursach
         private void Plus_Click(object sender, RoutedEventArgs e) => OnPlusClicked?.Invoke(CartItemData.Item);
         private void Minus_Click(object sender, RoutedEventArgs e) => OnMinusClicked?.Invoke(CartItemData.Item);
         private void Delete_Click(object sender, RoutedEventArgs e) => OnDeleteClicked?.Invoke(CartItemData.Item);
+
     }
 }

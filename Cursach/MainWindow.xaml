@@ -37,10 +37,10 @@
 
                             <Image Grid.Column="0" Margin="5"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                <Button Content="Бургеры" Style="{StaticResource CategoryButton}"/>
-                                <Button Content="Снеки" Style="{StaticResource CategoryButton}"/>
-                                <Button Content="Горячие" Style="{StaticResource CategoryButton}"/>
-                                <Button Content="Холодные" Style="{StaticResource CategoryButton}"/>
+                                <Button Content="Бургеры" Style="{StaticResource CategoryButton}" Click="ScrollToBurgers_Click"/>
+                                <Button Content="Снеки" Style="{StaticResource CategoryButton}"  Click="ScrollToSnacks_Click"/>
+                                    <Button Content="Горячие" Style="{StaticResource CategoryButton}" Click="ScrollToHotDrinks_Click"/>
+                                <Button Content="Холодные" Style="{StaticResource CategoryButton}"  Click="ScrollToColdDrinks_Click"/>
                             </StackPanel>
                         </Grid>
 

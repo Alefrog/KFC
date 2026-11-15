@@ -43,17 +43,20 @@ namespace Cursach
             };
             menu.ItemDeleted += (index) =>
             { MenuListBox.Items.RemoveAt(index); };
-            cashier.ItemRemoved += (item) => 
+            cashier.ItemRemoved += (cartItem) => 
             {
-                var existing = CartListBox.Items.Cast<CCartItem>().FirstOrDefault(x => x.Item == item.Item);
+                var existingControl = CartListBox.Items.Cast<CartItemControl>().FirstOrDefault(x => x.CartItemData.Item == cartItem.Item);
 
-                if (existing != null)
+                if (existingControl != null)
                 {
-                    CartListBox.Items.Refresh();
-                }
-                else
-                {
-                    CartListBox.Items.Add(item);
+                    if (cartItem.Quantity <= 0)
+                    {
+                        CartListBox.Items.Remove(existingControl);
+                    }
+                    else
+                    {
+                        existingControl.SetData(cartItem);
+                    }
                 }
 
             };
@@ -71,6 +74,7 @@ namespace Cursach
                     newControl.SetData(cartItem);
                     newControl.OnPlusClicked += (item) => cashier.AddItem(item);
                     newControl.OnMinusClicked += (item) => cashier.RemoveItem(item);
+                    newControl.OnDeleteClicked += (item) => cashier.RemoveItemCompletely(item);
                     CartListBox.Items.Add(newControl);
                 }
             };
@@ -183,11 +187,11 @@ namespace Cursach
                 ItemImage.Source = new BitmapImage(new Uri(fullPath));
                 if (selectedItem is CBurgerItem)
                 {
-                    ItemCategory.SelectedIndex = 0; // "Бургер"
+                    ItemCategory.SelectedIndex = 0;
                 }
                 else if (selectedItem is CSnackItem)
                 {
-                    ItemCategory.SelectedIndex = 1; // "Снек"
+                    ItemCategory.SelectedIndex = 1;
                 }
                 else if (selectedItem is CDrinkItem drinkItem)
                 {
@@ -235,6 +239,25 @@ namespace Cursach
                         PanelHotDrinks.Children.Add(card);
                 }
             }
+        }
+        private void ScrollToBurgers_Click(object sender, RoutedEventArgs e)
+        {
+            SectionBurgers.BringIntoView();
+        }
+
+        private void ScrollToSnacks_Click(object sender, RoutedEventArgs e)
+        {
+            SectionSnacks.BringIntoView();
+        }
+
+        private void ScrollToHotDrinks_Click(object sender, RoutedEventArgs e)
+        {
+            SectionHotDrinks.BringIntoView();
+        }
+
+        private void ScrollToColdDrinks_Click(object sender, RoutedEventArgs e)
+        {
+            SectionColdDrinks.BringIntoView();
         }
 
     }

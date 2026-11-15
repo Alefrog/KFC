@@ -31,5 +31,9 @@ namespace Cursach
         {
             return $"{Item.Name} *{Quantity} = {TotalPrice} руб.";
         }
+        public void ClearQuantity()
+        {
+            Quantity = 0;
+        }
     }
 }

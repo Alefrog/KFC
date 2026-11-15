@@ -43,10 +43,20 @@ namespace Cursach
                     Cart.Remove(existingItem);
                 }
                 ItemRemoved?.Invoke(existingItem);
-                RecalculateTotalPrice();
             }
             RecalculateTotalPrice();
             }
+        public void RemoveItemCompletely(CItem item)
+        {
+            var existingItem = Cart.FirstOrDefault(x => x.Item == item);
+            if (existingItem != null)
+            {
+                existingItem.ClearQuantity();
+                Cart.Remove(existingItem);
+                ItemRemoved?.Invoke(existingItem);
+                RecalculateTotalPrice();
+            }
+        }
         public void ClearCart()
         {
             Cart.Clear();
