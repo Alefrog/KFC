@@ -90,7 +90,7 @@
 
                             <TextBlock Grid.Row="2" Name="TotalPriceText" Text="Итого: 0 руб." FontSize="20" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,10"/>
 
-                            <Button Grid.Row="3" Content="Оформить заказ" Style="{StaticResource FlatButton}" Background="#4CAF50" Foreground="White" FontSize="18" FontWeight="Bold"/>
+                            <Button Grid.Row="3" Content="Оформить заказ" Style="{StaticResource FlatButton}" Background="#4CAF50" Foreground="White" FontSize="18" FontWeight="Bold" Click="CheckoutButton_Click"/>
                         </Grid>
                     </Border>
                     <Border Name="BottomSheet" VerticalAlignment="Bottom" Background="White" CornerRadius="15,15,0,0" Visibility="Collapsed" Grid.ColumnSpan="2" Panel.ZIndex="10">
@@ -161,7 +161,7 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <ListBox Name="DeliveryListBox" Margin="10" FontSize="16"/>
-                    <Button Grid.Row="1" Content="Выдать заказ" Style="{StaticResource FlatButton}" Background="#4CAF50" Foreground="White"/>
+                    <Button Grid.Row="1" Content="Выдать заказ" Style="{StaticResource FlatButton}" Background="#4CAF50" Foreground="White"  Click="IssueOrder_Click"/>
                 </Grid>
             </TabItem>
 
@@ -173,8 +173,8 @@
                     </Grid.RowDefinitions>
                     <ListBox Name="LogListBox" FontFamily="Consolas" FontSize="14" Background="#222" Foreground="#00FF00" Margin="10"/>
                     <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10">
-                        <Button Content="Сохранить лог в JSON" Style="{StaticResource FlatButton}"/>
-                        <Button Content="Очистить лог" Style="{StaticResource FlatButton}" Background="#F44336" Foreground="White"/>
+                        <Button Content="Сохранить лог в JSON" Style="{StaticResource FlatButton}" Click="SaveLog"/>
+                        <Button Content="Очистить лог" Style="{StaticResource FlatButton}" Background="#F44336" Foreground="White" Click="ClearLog"/>
                     </StackPanel>
                 </Grid>
             </TabItem>

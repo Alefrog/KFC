@@ -14,6 +14,8 @@ namespace Cursach
         public event Action CartCleared;
         public event Action<int> TotalPriceChanged;
         public event Action<CCartItem> ItemRemoved;
+        public event Action<COrder> OrderCreated;
+        private int _orderCounter = 1;
         public void AddItem(CItem item, List<CAddon> addons)
         {
             if (addons == null) addons = new List<CAddon>();
@@ -84,10 +86,15 @@ namespace Cursach
         {
             Cart.Clear();
             CartCleared?.Invoke();
+            TotalPrice = 0;
+            TotalPriceChanged?.Invoke(TotalPrice);
         }
         public void CreateOrder()
         {
-
+            if (Cart.Count == 0) return;
+            var order = new COrder(_orderCounter++, Cart.ToList());
+            ClearCart();
+            OrderCreated?.Invoke(order);
         }
         private void RecalculateTotalPrice()
         {

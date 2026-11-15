@@ -20,9 +20,16 @@ namespace Cursach
         private CMenuManager menu = new CMenuManager();
         private CCashierManager cashier = new CCashierManager();
         private CItem _currentSheetItem;
+        private System.Windows.Threading.DispatcherTimer _kitchenTimer;
+        private CAddLogger _logger = new CAddLogger();
+        private CJsonMenuSaver _menuSaver = new CJsonMenuSaver();
         public MainWindow()
         {
             InitializeComponent();
+            _kitchenTimer = new System.Windows.Threading.DispatcherTimer();
+            _kitchenTimer.Interval = TimeSpan.FromSeconds(1);
+            _kitchenTimer.Tick += KitchenTimer_Tick;
+            _kitchenTimer.Start();
             string imagesPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images");
             if (!System.IO.Directory.Exists(imagesPath))
             {
@@ -59,7 +66,7 @@ namespace Cursach
                         existingControl.SetData(cartItem);
                     }
                 }
-
+                _logger.Log("Из корзины убрана позиция" + existingControl);
             };
             cashier.ItemAddedToCart += (cartItem) =>
             {
@@ -77,9 +84,21 @@ namespace Cursach
                     newControl.OnDeleteClicked += (item) => cashier.RemoveItemCompletely(cartItem.Item);
                     CartListBox.Items.Add(newControl);
                 }
+                _logger.Log($"В корзину добавлен: {cartItem.Item.Name} x{cartItem.Quantity}");
             };
             cashier.TotalPriceChanged += (price) => { TotalPriceText.Text = $"Итого: {price}руб."; };
             cashier.CartCleared += CartCleared;
+            cashier.OrderCreated += (order) =>
+            {
+                var control = new KitchenOrderControl();
+                control.SetData(order);
+                CookingListBox.Items.Add(control);
+                _logger.Log($"Создан заказ #{order.Id} на сумму {order.Items.Sum(i => i.TotalPrice)} руб.");
+            };
+            _logger.OnLogMessage += (msg) =>
+            {
+                LogListBox.Items.Insert(0, msg);
+            };
         }
         private void SaveItem(object sender, RoutedEventArgs e)
         {
@@ -212,6 +231,7 @@ namespace Cursach
         private void CartCleared()
         {
             CartListBox.Items.Clear();
+            _logger.Log("Корзина очищена. Сформирован заказ.");
         }
         private void LoadMenuCashier()
         {
@@ -368,6 +388,86 @@ namespace Cursach
             }
             cashier.AddItem(_currentSheetItem, selectedAddons);
             CloseBottomSheet_Click(null, null);
+        }
+
+        // за этой чертой у нас всё остальное кроме логово (крч готовка и выдача)
+        private void CheckoutButton_Click(object sender, RoutedEventArgs e)
+        {
+            cashier.CreateOrder();
+        }
+        private void KitchenTimer_Tick(object sender, EventArgs e)
+        {
+            List<KitchenOrderControl> finishedOrders = new List<KitchenOrderControl>();
+            foreach (var item in CookingListBox.Items)
+            {
+                if (item is KitchenOrderControl control && control.OrderData != null)
+                {
+                    var order = control.OrderData;
+                    if (order.Status == "Готовится")
+                    {
+                        order.TimeLeft--;
+                        control.UpdateTimerUI();
+
+                        if (order.TimeLeft <= 0)
+                        {
+                            order.Status = "Готов";
+                            finishedOrders.Add(control);
+                            _logger.Log($"Заказ #{order.Id} готов к выдаче!");
+                        }
+                    }
+                }
+            }
+            foreach (var control in finishedOrders)
+            {
+                CookingListBox.Items.Remove(control);
+                ReadyListBox.Items.Add(control);
+                DeliveryListBox.Items.Add(control.OrderData);
+            }
+        }
+        private void IssueOrder_Click(object sender, RoutedEventArgs e)
+        {
+            if (DeliveryListBox.SelectedItem == null)
+            {
+                MessageBox.Show("Выберите заказ для выдачи!");
+                return;
+            }
+            COrder selectedOrder = null;
+            if (DeliveryListBox.SelectedItem is COrder order)
+            {
+                selectedOrder = order;
+            }
+            else if (DeliveryListBox.SelectedItem is KitchenOrderControl control)
+            {
+                selectedOrder = control.OrderData;
+            }
+            if (selectedOrder == null) return;
+            DeliveryListBox.Items.Remove(DeliveryListBox.SelectedItem);
+            var readyControl = ReadyListBox.Items.Cast<KitchenOrderControl>()
+                .FirstOrDefault(x => x.OrderData == selectedOrder);
+
+            if (readyControl != null)
+            {
+                ReadyListBox.Items.Remove(readyControl);
+            }
+            MessageBox.Show($"Заказ #{selectedOrder.Id} выдан клиенту!");
+            _logger.Log($"Заказ #{selectedOrder.Id} успешно выдан.");
+        }
+        // 1 метод оказывается нужен только логам. 1. Я думал больше. А ой простите 2.
+        private void ClearLog(object sender, RoutedEventArgs e)
+        {
+            LogListBox.Items.Clear();
+        }
+        private void SaveLog(object sender, RoutedEventArgs e)
+        {
+            SaveFileDialog dlg = new SaveFileDialog();
+            dlg.Filter = "Text files (*.txt)|*.txt|JSON files (*.json)|*.json";
+            dlg.FileName = "History";
+            if (dlg.ShowDialog() == true)
+            {
+                List<string> logs = LogListBox.Items.Cast<string>().ToList();
+                System.IO.File.WriteAllLines(dlg.FileName, logs);
+                MessageBox.Show("Лог сохранен!");
+            }
         }
     }
 }

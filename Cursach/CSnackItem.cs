@@ -33,7 +33,7 @@ namespace Cursach
             AvailableAddons[1].AvailableOptions.Add(new CAddon("Сырный", 20));
             AvailableAddons[1].AvailableOptions.Add(new CAddon("Терияки", 20));
             AvailableAddons[1].AvailableOptions.Add(new CAddon("Чесночный", 20));
-            TimeToServe = 120f; 
+            TimeToServe = 20f; 
         }
     }
 }

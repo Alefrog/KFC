@@ -21,7 +21,7 @@ namespace Cursach
         public CDrinkItem(string name, string description, string imagePath, int price, bool isCold) : base(name, description, imagePath, price)
         { 
             this.isCold = isCold;
-            TimeToServe = 60f;
+            TimeToServe = 10f;
             AvailableAddons = new List<CAddonGroup>();
             AvailableAddons.Add(new CSingleChoiceAddonGroup("Объём", true));
             AvailableAddons[0].AvailableOptions.Add(new CAddon("Маленький", 0));
