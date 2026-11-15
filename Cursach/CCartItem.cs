@@ -27,5 +27,9 @@ namespace Cursach
                 Quantity--;
             }
         }
+        public override string ToString()
+        {
+            return $"{Item.Name} *{Quantity} = {TotalPrice} руб.";
+        }
     }
 }

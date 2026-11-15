@@ -18,6 +18,7 @@ namespace Cursach
     public partial class MainWindow : Window
     {
         private CMenuManager menu = new CMenuManager();
+        private CCashierManager cashier = new CCashierManager();
         public MainWindow()
         {
             InitializeComponent();
@@ -42,6 +43,26 @@ namespace Cursach
             };
             menu.ItemDeleted += (index) =>
             { MenuListBox.Items.RemoveAt(index); };
+            cashier.ItemRemoved += (item) => 
+            {
+                var existing = CartListBox.Items.Cast<CCartItem>().FirstOrDefault(x => x.Item == item.Item);
+
+                if (existing != null)
+                {
+                    CartListBox.Items.Refresh();
+                }
+                else
+                {
+                    CartListBox.Items.Add(item);
+                }
+
+            };
+            cashier.ItemAddedToCart += (item) =>
+            { 
+            
+            };
+            cashier.TotalPriceChanged += (price) => { TotalPriceText.Text = $"Итого: {price}руб."; };
+            cashier.CartCleared += CartCleared;
         }
         private void SaveItem(object sender, RoutedEventArgs e)
         {
@@ -165,6 +186,13 @@ namespace Cursach
                     }
                 }
             }
+        }
+
+        // за этой чертой идёт часть окна кассы
+
+        private void CartCleared()
+        {
+            CartListBox.Items.Clear();
         }
 
     }
